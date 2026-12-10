@@ -1,9 +1,11 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { Heart, Search, ShoppingBag } from "lucide-react";
 import { mainNav } from "@/config/site";
 import { Container } from "@/components/ui/container";
 import { AnnouncementBar } from "./announcement-bar";
 import { AccountMenu } from "./account-menu";
+import { AccountMenuServer } from "./account-menu-server";
 import { Logo } from "./logo";
 import { MobileMenu } from "./mobile-menu";
 
@@ -50,7 +52,10 @@ export function Header() {
             <Link href="/compte/favoris" aria-label="Mes favoris" className={`${iconClass} hidden sm:grid`}>
               <Heart className="size-5" strokeWidth={1.5} />
             </Link>
-            <AccountMenu />
+            {/* La session est lue à chaque visite ; en attendant, menu « invitée » */}
+            <Suspense fallback={<AccountMenu user={null} />}>
+              <AccountMenuServer />
+            </Suspense>
             <Link href="/panier" aria-label="Mon panier" className={iconClass}>
               <ShoppingBag className="size-5" strokeWidth={1.5} />
             </Link>
