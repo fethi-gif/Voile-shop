@@ -16,7 +16,7 @@ const linkErrors: Record<string, string> = {
 /** Formulaire de connexion : mot de passe OU lien magique, + Google. */
 export function LoginForm() {
   const searchParams = useSearchParams();
-  const next = searchParams.get("suivant") ?? "/compte";
+  const next = searchParams.get("suivant") ?? "/compte/profil";
   const linkError = linkErrors[searchParams.get("erreur") ?? ""];
   const [mode, setMode] = useState<"password" | "magic">("password");
   const [passwordState, passwordAction] = useActionState(signInAction, null);

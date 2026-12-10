@@ -12,7 +12,7 @@ export default function SignUpPage() {
       <p className="mt-2 mb-8 text-center text-sm text-taupe">
         Suivez vos commandes, enregistrez vos adresses et vos voiles préférés.
       </p>
-      <GoogleButton next="/compte?bienvenue=1" />
+      <GoogleButton next="/compte/profil?bienvenue=1" />
       <Separator />
       <SignUpForm />
       <p className="mt-8 text-center text-sm text-taupe">

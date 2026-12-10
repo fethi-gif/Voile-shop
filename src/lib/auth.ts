@@ -30,7 +30,7 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
 });
 
 /** Comme getCurrentUser, mais redirige vers la connexion si personne n'est connecté. */
-export async function requireUser(nextPath = "/compte"): Promise<CurrentUser> {
+export async function requireUser(nextPath = "/compte/profil"): Promise<CurrentUser> {
   const user = await getCurrentUser();
   if (!user) redirect(`/connexion?suivant=${encodeURIComponent(nextPath)}`);
   return user;
@@ -44,7 +44,7 @@ export async function requireAdmin(): Promise<CurrentUser> {
 }
 
 /** N'autorise que les chemins internes (évite les redirections vers un autre site). */
-export function safeNextPath(value: unknown, fallback = "/compte"): string {
+export function safeNextPath(value: unknown, fallback = "/compte/profil"): string {
   return typeof value === "string" && value.startsWith("/") && !value.startsWith("//") && !value.startsWith("/\\")
     ? value
     : fallback;

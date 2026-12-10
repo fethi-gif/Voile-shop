@@ -87,7 +87,7 @@ export async function signUpAction(_: FormState, formData: FormData): Promise<Fo
     email,
     password,
     options: {
-      emailRedirectTo: callbackUrl("/compte?bienvenue=1"),
+      emailRedirectTo: callbackUrl("/compte/profil?bienvenue=1"),
       data: { first_name, last_name, newsletter_opt_in: newsletter },
     },
   });
@@ -96,7 +96,7 @@ export async function signUpAction(_: FormState, formData: FormData): Promise<Fo
   // Si la confirmation par email est désactivée dans Supabase, la session est ouverte tout de suite
   if (data.session) {
     revalidatePath("/", "layout");
-    redirect("/compte?bienvenue=1");
+    redirect("/compte/profil?bienvenue=1");
   }
   return {
     ok: true,
