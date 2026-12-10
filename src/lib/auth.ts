@@ -1,5 +1,6 @@
 import "server-only";
 import { cache } from "react";
+import { io } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import type { Profile } from "@/lib/types";
@@ -15,6 +16,9 @@ export type CurrentUser = {
  * Mis en cache pour la durée d'une requête : on peut l'appeler plusieurs fois.
  */
 export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
+  // La vérification de session lit l'heure (expiration du jeton) : on la fait
+  // toujours au moment de la visite, jamais pendant le pré-rendu des pages.
+  await io();
   const supabase = await createClient();
   const { data } = await supabase.auth.getClaims();
   const claims = data?.claims;
