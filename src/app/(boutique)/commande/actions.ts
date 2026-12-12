@@ -8,7 +8,8 @@ import { getShopSettings } from "@/lib/shop-settings";
 import { getStripe, isPaymentConfigured } from "@/lib/stripe";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
-import { checkoutSchema, type CheckoutInput } from "@/lib/validations/checkout";
+import { getShippingProvider } from "@/lib/shipping";
+import { checkoutSchemaWithRelay as checkoutSchema, type CheckoutInput } from "@/lib/validations/checkout";
 
 export type CheckoutResult =
   | { ok: true; url: string }
@@ -42,6 +43,9 @@ export async function startCheckoutAction(input: CheckoutInput): Promise<Checkou
     return { ok: false, message: "Merci de corriger les champs indiqués.", errors: fieldErrors(parsed.error) };
   }
   const data = parsed.data;
+  if (data.shipping_method === "mondial_relay" && !getShippingProvider().isConfigured()) {
+    return { ok: false, message: "La livraison en point relais n'est pas encore disponible : choisissez Colissimo." };
+  }
 
   // Regroupe les éventuels doublons
   const quantities = new Map<string, number>();
@@ -99,6 +103,7 @@ export async function startCheckoutAction(input: CheckoutInput): Promise<Checkou
       customer_phone: data.phone,
       shipping_method: data.shipping_method,
       shipping_address: shippingAddress,
+      relay_point: data.shipping_method === "mondial_relay" ? data.relay_point : null,
       subtotal_cents: totals.subtotal,
       discount_cents: totals.discount,
       shipping_cents: totals.shipping,

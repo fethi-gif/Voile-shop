@@ -13,6 +13,7 @@ import { computeTotals, type PricingSettings, type ShippingMethod } from "@/lib/
 import type { Address } from "@/lib/types";
 import { cn, formatPrice } from "@/lib/utils";
 import { startCheckoutAction } from "./actions";
+import { RelayPicker, type SelectedRelay } from "./relay-picker";
 
 export type CheckoutUser = {
   email: string;
@@ -29,11 +30,13 @@ export function CheckoutForm({
   user,
   settings,
   paymentEnabled,
+  relayEnabled,
   cancelled,
 }: {
   user: CheckoutUser;
   settings: PricingSettings;
   paymentEnabled: boolean;
+  relayEnabled: boolean;
   cancelled: boolean;
 }) {
   const hydrated = useHydrated();
@@ -41,6 +44,7 @@ export function CheckoutForm({
   const defaultAddress = user?.addresses.find((a) => a.is_default) ?? user?.addresses[0];
   const [addressId, setAddressId] = useState<string>(defaultAddress?.id ?? "new");
   const [method, setMethod] = useState<ShippingMethod>("colissimo");
+  const [relay, setRelay] = useState<SelectedRelay | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [message, setMessage] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
@@ -80,6 +84,7 @@ export function CheckoutForm({
         postal_code: get("postal_code"),
         city: get("city"),
         shipping_method: method,
+        relay_point: method === "mondial_relay" ? relay : null,
         cart_reminder_consent: formData.get("cart_reminder_consent") === "on",
         accept_terms: (formData.get("accept_terms") === "on") as true,
         save_address: formData.get("save_address") === "on",
@@ -193,16 +198,32 @@ export function CheckoutForm({
             </span>
             <span className="font-medium">{shippingPrice("colissimo")}</span>
           </label>
-          {/* Le choix du point relais sur une carte arrive avec Sendcloud (phase 6) */}
-          <div className="flex items-center gap-3 rounded-xl border border-dashed border-sable-fonce p-4 text-sm opacity-60" aria-disabled="true">
-            <input type="radio" disabled className="accent-rose-fonce" aria-label="Mondial Relay (bientôt disponible)" />
-            <span className="flex-1">
-              <strong className="font-medium">Mondial Relay — point relais</strong>
-              <br />
-              <span className="text-taupe">Bientôt disponible</span>
-            </span>
-            <span className="font-medium">{shippingPrice("mondial_relay")}</span>
-          </div>
+          {relayEnabled ? (
+            <>
+              <label className={cn("flex cursor-pointer items-center gap-3 rounded-xl border p-4 text-sm", method === "mondial_relay" ? "border-encre" : "border-sable-fonce")}>
+                <input type="radio" name="shipping" checked={method === "mondial_relay"} onChange={() => setMethod("mondial_relay")} className="accent-rose-fonce" />
+                <span className="flex-1">
+                  <strong className="font-medium">Mondial Relay — point relais</strong>
+                  <br />
+                  <span className="text-taupe">3 à 5 jours ouvrés, près de chez vous</span>
+                </span>
+                <span className="font-medium">{shippingPrice("mondial_relay")}</span>
+              </label>
+              {method === "mondial_relay" && (
+                <RelayPicker defaultPostalCode={initial.postal_code} value={relay} onChange={setRelay} error={errors.relay_point} />
+              )}
+            </>
+          ) : (
+            <div className="flex items-center gap-3 rounded-xl border border-dashed border-sable-fonce p-4 text-sm opacity-60" aria-disabled="true">
+              <input type="radio" disabled className="accent-rose-fonce" aria-label="Mondial Relay (bientôt disponible)" />
+              <span className="flex-1">
+                <strong className="font-medium">Mondial Relay — point relais</strong>
+                <br />
+                <span className="text-taupe">Bientôt disponible</span>
+              </span>
+              <span className="font-medium">{shippingPrice("mondial_relay")}</span>
+            </div>
+          )}
         </section>
       </div>
 

@@ -23,7 +23,7 @@ export function StatusActions({ orderId, status, shippingMethod }: { orderId: st
         <form action={action} className="space-y-3 rounded-xl bg-creme/60 p-4">
           <input type="hidden" name="order_id" value={orderId} />
           <input type="hidden" name="status" value="expediee" />
-          <p className="text-sm font-medium">Colis remis au transporteur ?</p>
+          <p className="text-sm font-medium">Ou saisissez un n° de suivi à la main</p>
           <label className="block text-sm">
             <span className="mb-1.5 block">Transporteur</span>
             <select name="carrier" defaultValue={shippingMethod} className="h-11 w-full rounded-xl border border-sable-fonce bg-blanc px-3">
@@ -31,7 +31,7 @@ export function StatusActions({ orderId, status, shippingMethod }: { orderId: st
               <option value="mondial_relay">Mondial Relay</option>
             </select>
           </label>
-          <Field label="Numéro de suivi" name="tracking_number" required error={state?.errors?.tracking_number} hint="La création automatique des étiquettes arrive en phase 6." />
+          <Field label="Numéro de suivi" name="tracking_number" required error={state?.errors?.tracking_number} />
           <SubmitButton variant="secondary" className="w-full">Marquer comme expédiée</SubmitButton>
         </form>
       )}

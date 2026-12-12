@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AdminHeader, EmptyState, StatusBadge, formatDate } from "@/components/admin/ui";
+import { getShippingProvider } from "@/lib/shipping";
 import { createClient } from "@/lib/supabase/server";
 import type { OrderStatus } from "@/lib/types";
 import { cn, formatPrice } from "@/lib/utils";
+import { BulkBar, BulkProvider, RowCheckbox, SelectAll } from "./bulk-bar";
 
 export const metadata: Metadata = { title: "Commandes" };
 
@@ -19,7 +21,7 @@ const FILTERS: { value: string; label: string; statuses: OrderStatus[] }[] = [
 
 type Row = {
   id: string; order_number: string; customer_first_name: string; customer_last_name: string; email: string;
-  total_cents: number; status: OrderStatus; created_at: string; shipping_method: string; is_demo: boolean;
+  total_cents: number; status: OrderStatus; created_at: string; shipping_method: string; is_demo: boolean; provider_parcel_id: string | null;
 };
 
 export default async function OrdersPage({ searchParams }: PageProps<"/admin/commandes">) {
@@ -30,7 +32,7 @@ export default async function OrdersPage({ searchParams }: PageProps<"/admin/com
   const supabase = await createClient();
   let query = supabase
     .from("orders")
-    .select("id, order_number, customer_first_name, customer_last_name, email, total_cents, status, created_at, shipping_method, is_demo")
+    .select("id, order_number, customer_first_name, customer_last_name, email, total_cents, status, created_at, shipping_method, is_demo, provider_parcel_id")
     .in("status", filter.statuses)
     .order("created_at", { ascending: false })
     .limit(100);
@@ -70,6 +72,8 @@ export default async function OrdersPage({ searchParams }: PageProps<"/admin/com
         </form>
       </div>
 
+      <BulkProvider>
+      <BulkBar shippingEnabled={getShippingProvider().isConfigured()} />
       {!orders?.length ? (
         <EmptyState>Aucune commande{q ? ` pour « ${q} »` : " dans cette catégorie"}.</EmptyState>
       ) : (
@@ -77,6 +81,7 @@ export default async function OrdersPage({ searchParams }: PageProps<"/admin/com
           <table className="w-full text-left text-sm">
             <thead className="hidden bg-creme/60 text-xs text-taupe sm:table-header-group">
               <tr>
+                <th className="w-10 py-3 pl-4"><SelectAll ids={orders.map((o) => o.id)} /></th>
                 <th className="px-4 py-3 font-medium">Commande</th>
                 <th className="px-4 py-3 font-medium">Cliente</th>
                 <th className="px-4 py-3 font-medium">Date</th>
@@ -87,15 +92,19 @@ export default async function OrdersPage({ searchParams }: PageProps<"/admin/com
             <tbody>
               {orders.map((o) => (
                 <tr key={o.id} className="relative block border-t border-sable first:border-t-0 hover:bg-creme/40 sm:table-row">
-                  <td className="block px-4 pt-3 sm:table-cell sm:py-3">
+                  <td className="absolute top-3 left-3 sm:static sm:table-cell sm:py-3 sm:pl-4">
+                    <RowCheckbox id={o.id} label={o.order_number} />
+                  </td>
+                  <td className="block pt-3 pr-4 pl-10 sm:table-cell sm:px-4 sm:py-3">
                     <Link href={`/admin/commandes/${o.id}`} className="font-medium after:absolute after:inset-0">{o.order_number}</Link>
                     {o.is_demo && <span className="ml-2 rounded bg-sable px-1.5 py-0.5 text-[10px] text-taupe">démo</span>}
+                    {o.provider_parcel_id && <span className="ml-2 rounded bg-[#e9efe6] px-1.5 py-0.5 text-[10px] text-succes">étiquette</span>}
                   </td>
-                  <td className="block px-4 sm:table-cell sm:py-3">
+                  <td className="block pr-4 pl-10 sm:table-cell sm:px-4 sm:py-3">
                     {o.customer_first_name} {o.customer_last_name}
                     <span className="block text-xs text-taupe">{o.email}</span>
                   </td>
-                  <td className="inline-block px-4 pb-3 text-taupe sm:table-cell sm:py-3">{formatDate(o.created_at)}</td>
+                  <td className="inline-block pb-3 pl-10 text-taupe sm:pl-4 sm:table-cell sm:py-3">{formatDate(o.created_at)}</td>
                   <td className="inline-block px-1 pb-3 sm:table-cell sm:px-4 sm:py-3"><StatusBadge status={o.status} /></td>
                   <td className="absolute top-3 right-4 font-medium sm:static sm:table-cell sm:px-4 sm:py-3 sm:text-right">{formatPrice(o.total_cents / 100)}</td>
                 </tr>
@@ -104,6 +113,7 @@ export default async function OrdersPage({ searchParams }: PageProps<"/admin/com
           </table>
         </div>
       )}
+      </BulkProvider>
     </>
   );
 }

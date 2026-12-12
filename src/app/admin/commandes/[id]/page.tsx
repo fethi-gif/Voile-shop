@@ -3,9 +3,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChevronLeft, Download, ExternalLink, Printer } from "lucide-react";
 import { Card, SmallLink, StatusBadge, formatDateTime } from "@/components/admin/ui";
+import { getShippingProvider } from "@/lib/shipping";
+import { sendcloudTestMode } from "@/lib/shipping/sendcloud";
 import { createClient } from "@/lib/supabase/server";
 import type { OrderStatus } from "@/lib/types";
 import { formatPrice } from "@/lib/utils";
+import { LabelActions } from "./label-actions";
 import { NoteForm, RefundForm, StatusActions } from "./order-actions";
 
 export const metadata: Metadata = { title: "Commande" };
@@ -15,7 +18,7 @@ type Detail = {
   customer_phone: string | null; user_id: string | null; shipping_method: string; shipping_address: Record<string, string | null>;
   relay_point: Record<string, string> | null; subtotal_cents: number; discount_cents: number; shipping_cents: number;
   total_cents: number; refunded_cents: number; promo_code: string | null; stripe_payment_intent_id: string | null;
-  tracking_number: string | null; tracking_url: string | null; invoice_number: string | null; is_demo: boolean;
+  tracking_number: string | null; tracking_url: string | null; invoice_number: string | null; is_demo: boolean; provider_parcel_id: string | null;
   created_at: string; paid_at: string | null; shipped_at: string | null; delivered_at: string | null;
   order_items: { id: string; product_id: string | null; product_name: string; color_name: string | null; sku: string | null; unit_price_cents: number; quantity: number; line_total_cents: number }[];
   order_events: { id: string; type: string; message: string; created_at: string }[];
@@ -139,7 +142,15 @@ export default async function AdminOrderPage({ params }: PageProps<"/admin/comma
 
         <div className="space-y-6">
           <Card title="Prochaine étape">
-            <StatusActions orderId={o.id} status={o.status} shippingMethod={o.shipping_method} />
+            <div className="space-y-4">
+              <LabelActions
+                orderId={o.id}
+                hasLabel={Boolean(o.provider_parcel_id)}
+                canCreate={getShippingProvider().isConfigured() && ["payee", "en_preparation"].includes(o.status)}
+                testMode={sendcloudTestMode()}
+              />
+              <StatusActions orderId={o.id} status={o.status} shippingMethod={o.shipping_method} />
+            </div>
           </Card>
           <Card title="Paiement">
             <p className="text-sm leading-6">

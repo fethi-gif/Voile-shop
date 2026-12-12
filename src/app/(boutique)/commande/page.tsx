@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { Container } from "@/components/ui/container";
 import { getCurrentUser } from "@/lib/auth";
 import { getShopSettings } from "@/lib/shop-settings";
+import { getShippingProvider } from "@/lib/shipping";
 import { isPaymentConfigured } from "@/lib/stripe";
 import { createClient } from "@/lib/supabase/server";
 import type { Address } from "@/lib/types";
@@ -51,6 +52,7 @@ async function Checkout({ searchParams }: Pick<PageProps<"/commande">, "searchPa
         mondial_relay_price_cents: settings.mondial_relay_price_cents,
       }}
       paymentEnabled={isPaymentConfigured()}
+      relayEnabled={getShippingProvider().isConfigured()}
       cancelled={Boolean(annule)}
     />
   );
