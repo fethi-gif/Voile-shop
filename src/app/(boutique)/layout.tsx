@@ -2,9 +2,12 @@ import { CartDrawer } from "@/components/cart/cart-drawer";
 import { CookieBanner } from "@/components/layout/cookie-banner";
 import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
+import { getShopSettings } from "@/lib/shop-settings";
 
 /** Mise en page de toute la partie publique (clientes). */
-export default function BoutiqueLayout({ children }: { children: React.ReactNode }) {
+export default async function BoutiqueLayout({ children }: { children: React.ReactNode }) {
+  // Réglages (frais de port…) modifiables dans l'espace créatrice, mis en cache
+  const settings = await getShopSettings();
   return (
     <>
       <a
@@ -13,13 +16,13 @@ export default function BoutiqueLayout({ children }: { children: React.ReactNode
       >
         Aller au contenu
       </a>
-      <Header />
+      <Header freeShippingThresholdCents={settings.free_shipping_threshold_cents} />
       <main id="contenu" className="flex-1">
         {children}
       </main>
       <Footer />
       <CookieBanner />
-      <CartDrawer />
+      <CartDrawer freeShippingThresholdCents={settings.free_shipping_threshold_cents} />
     </>
   );
 }

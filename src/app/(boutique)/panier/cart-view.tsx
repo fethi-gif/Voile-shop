@@ -7,11 +7,10 @@ import { FreeShippingProgress } from "@/components/cart/free-shipping";
 import { useCartRefresh } from "@/components/cart/use-cart-refresh";
 import { useHydrated } from "@/components/cart/use-hydrated";
 import { ButtonLink } from "@/components/ui/button";
-import { siteConfig } from "@/config/site";
 import { cartSubtotal, useCart } from "@/lib/cart/store";
 import { formatPrice } from "@/lib/utils";
 
-export function CartView() {
+export function CartView({ settings }: { settings: { freeShippingThresholdCents: number; mondialRelayPriceCents: number } }) {
   const hydrated = useHydrated();
   const lines = useCart((s) => s.lines);
   useCartRefresh(hydrated);
@@ -29,8 +28,7 @@ export function CartView() {
   }
 
   const subtotal = cartSubtotal(lines);
-  const { mondialRelayPrice, freeShippingThreshold } = siteConfig.shipping;
-  const free = subtotal >= freeShippingThreshold * 100;
+  const free = subtotal >= settings.freeShippingThresholdCents;
 
   return (
     <div className="grid gap-10 lg:grid-cols-[1fr_380px]">
@@ -39,7 +37,7 @@ export function CartView() {
       </div>
       <aside className="h-fit space-y-4 rounded-2xl border border-sable p-5 lg:sticky lg:top-28">
         <h2 className="text-2xl">Récapitulatif</h2>
-        <FreeShippingProgress subtotalCents={subtotal} />
+        <FreeShippingProgress subtotalCents={subtotal} thresholdCents={settings.freeShippingThresholdCents} />
         <dl className="space-y-2 text-sm">
           <div className="flex justify-between">
             <dt>Sous-total</dt>
@@ -47,7 +45,7 @@ export function CartView() {
           </div>
           <div className="flex justify-between text-taupe">
             <dt>Livraison</dt>
-            <dd>{free ? "Offerte" : `dès ${formatPrice(mondialRelayPrice)}`}</dd>
+            <dd>{free ? "Offerte" : `dès ${formatPrice(settings.mondialRelayPriceCents / 100)}`}</dd>
           </div>
         </dl>
         <p className="text-xs text-taupe">Le code promo et le mode de livraison se choisissent à l&apos;étape suivante.</p>

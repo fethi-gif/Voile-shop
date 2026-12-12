@@ -14,7 +14,7 @@ import { useCartRefresh } from "./use-cart-refresh";
 import { useHydrated } from "./use-hydrated";
 
 /** Panier en tiroir latéral, ouvert après un ajout ou un clic sur l'icône. */
-export function CartDrawer() {
+export function CartDrawer({ freeShippingThresholdCents }: { freeShippingThresholdCents: number }) {
   const hydrated = useHydrated();
   const { lines, isOpen, close } = useCart();
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -56,7 +56,7 @@ export function CartDrawer() {
         ) : (
           <>
             <div className="px-5 pt-4">
-              <FreeShippingProgress subtotalCents={subtotal} />
+              <FreeShippingProgress subtotalCents={subtotal} thresholdCents={freeShippingThresholdCents} />
             </div>
             <div className="flex-1 overflow-y-auto px-5">
               <CartLines lines={lines} onNavigate={close} />

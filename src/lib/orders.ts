@@ -11,3 +11,11 @@ export const orderStatusLabels: Record<OrderStatus, string> = {
   remboursee: "Remboursée",
   partiellement_remboursee: "Partiellement remboursée",
 };
+
+/** Lien de suivi du colis chez le transporteur. */
+export function trackingUrlFor(carrier: string, number: string) {
+  const n = encodeURIComponent(number);
+  return carrier === "mondial_relay"
+    ? `https://www.mondialrelay.fr/suivi-de-colis/?NumeroExpedition=${n}`
+    : `https://www.laposte.fr/outils/suivre-vos-envois?code=${n}`;
+}

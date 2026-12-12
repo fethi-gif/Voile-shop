@@ -13,10 +13,10 @@ import { MobileMenu } from "./mobile-menu";
 const iconClass =
   "grid size-10 place-items-center rounded-full transition-colors hover:bg-creme";
 
-export function Header() {
+export function Header({ freeShippingThresholdCents }: { freeShippingThresholdCents: number }) {
   return (
     <header className="sticky top-0 z-40">
-      <AnnouncementBar />
+      <AnnouncementBar freeShippingThresholdCents={freeShippingThresholdCents} />
       <div className="border-b border-sable/70 bg-blanc/90 backdrop-blur-md">
         <Container className="flex h-16 items-center justify-between gap-2 sm:h-20">
           {/* Gauche : menu mobile */}

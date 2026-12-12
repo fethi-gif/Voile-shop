@@ -1,10 +1,9 @@
 import { Truck } from "lucide-react";
-import { siteConfig } from "@/config/site";
 import { formatPrice } from "@/lib/utils";
 
 /** Barre « plus que X € pour la livraison offerte ». */
-export function FreeShippingProgress({ subtotalCents }: { subtotalCents: number }) {
-  const threshold = siteConfig.shipping.freeShippingThreshold * 100;
+export function FreeShippingProgress({ subtotalCents, thresholdCents }: { subtotalCents: number; thresholdCents: number }) {
+  const threshold = thresholdCents;
   const remaining = threshold - subtotalCents;
   const progress = Math.min(100, (subtotalCents / threshold) * 100);
 

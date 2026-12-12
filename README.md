@@ -85,7 +85,18 @@ un **numéro de facture continu** (F2026-00001…). Sans paiement, le stock est 
 
 Carte de test : `4242 4242 4242 4242`, date future quelconque, CVC quelconque.
 
-## 5. Commandes utiles
+## 5. Espace créatrice (`/admin`)
+
+Accessible aux comptes « admin » (lien « Espace créatrice » dans le menu du compte).
+- **Tableau de bord** : chiffre d'affaires, ventes, panier moyen, nouvelles clientes (comparés à la période précédente), graphique, meilleures ventes, ruptures de stock, commandes à préparer.
+- **Commandes** : filtres par statut, recherche, préparation → expédition (n° de suivi) → livraison, remboursement total ou partiel (Stripe), bon de préparation imprimable, facture PDF, notes.
+- **Clientes** : liste, fiche avec historique, export CSV, export des inscrites à la newsletter.
+- **Produits** : création/modification, coloris avec stock et SKU, photos par glisser-déposer, visibilité et mise en avant.
+- **Catégories**, **Messages** (formulaire de contact), **Paramètres** (infos légales des factures, frais de port, comptes admin).
+
+Données de démonstration : `supabase/seed/demo_orders.sql` (10 clientes et ~30 commandes fictives).
+
+## 6. Commandes utiles
 
 | Commande | Rôle |
 | --- | --- |
@@ -95,11 +106,12 @@ Carte de test : `4242 4242 4242 4242`, date future quelconque, CVC quelconque.
 | `npm run lint` | vérifie la qualité du code |
 | `npm test` | lance les tests automatiques (calcul des prix, filtres, factures) |
 
-## 6. Organisation du code
+## 7. Organisation du code
 
 ```
 src/
 ├─ app/(boutique)/   pages publiques (accueil, compte cliente, connexion, pages d'info…)
+├─ app/admin/        espace créatrice (réservé aux comptes admin)
 ├─ app/auth/         retour après un clic dans un email (confirmation, lien magique)
 ├─ components/       éléments d'interface (header, footer, boutons…)
 ├─ config/site.ts    réglages de la marque
@@ -109,13 +121,13 @@ src/
 supabase/migrations/ scripts de création de la base de données
 ```
 
-## 7. Avancement
+## 8. Avancement
 
 - [x] Phase 1 — Design system, header/footer, menu mobile, bandeau cookies, pages d'info et légales, pages 404/500
 - [x] Phase 2 — Base de données Supabase, comptes clientes, menu du compte, adresses, RGPD, formulaire de contact
 - [x] Phase 3 — Catalogue (filtres, tri, recherche), fiches produits, favoris, panier, 12 produits de démo
 - [x] Phase 4 — Tunnel de commande, paiement Stripe, réservation du stock, factures PDF numérotées
-- [ ] Phase 5 — Espace créatrice (admin)
+- [x] Phase 5 — Espace créatrice : tableau de bord, commandes (statuts, remboursements, bons de préparation), clientes (export CSV), produits & photos, catégories, messages, paramètres
 - [ ] Phase 6 — Expédition Sendcloud
 - [ ] Phase 7 — Emails, codes promo, avis, newsletter
 - [ ] Phase 8 — SEO, tests, mise en ligne sur Vercel
