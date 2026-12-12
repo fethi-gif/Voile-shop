@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { Heart, Search, ShoppingBag } from "lucide-react";
+import { Heart, Search } from "lucide-react";
+import { CartButton } from "@/components/cart/cart-button";
 import { mainNav } from "@/config/site";
 import { Container } from "@/components/ui/container";
 import { AnnouncementBar } from "./announcement-bar";
@@ -21,7 +22,7 @@ export function Header() {
           {/* Gauche : menu mobile */}
           <div className="flex flex-1 items-center lg:hidden">
             <MobileMenu />
-            <Link href="/boutique" aria-label="Rechercher" className={iconClass}>
+            <Link href="/boutique?recherche=1" aria-label="Rechercher" className={iconClass}>
               <Search className="size-5" strokeWidth={1.5} />
             </Link>
           </div>
@@ -46,7 +47,7 @@ export function Header() {
 
           {/* Droite : icônes */}
           <div className="flex flex-1 items-center justify-end gap-0.5 lg:flex-none">
-            <Link href="/boutique" aria-label="Rechercher" className={`${iconClass} hidden lg:grid`}>
+            <Link href="/boutique?recherche=1" aria-label="Rechercher" className={`${iconClass} hidden lg:grid`}>
               <Search className="size-5" strokeWidth={1.5} />
             </Link>
             <Link href="/compte/favoris" aria-label="Mes favoris" className={`${iconClass} hidden sm:grid`}>
@@ -56,9 +57,7 @@ export function Header() {
             <Suspense fallback={<AccountMenu user={null} />}>
               <AccountMenuServer />
             </Suspense>
-            <Link href="/panier" aria-label="Mon panier" className={iconClass}>
-              <ShoppingBag className="size-5" strokeWidth={1.5} />
-            </Link>
+            <CartButton />
           </div>
         </Container>
       </div>

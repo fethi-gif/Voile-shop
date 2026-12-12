@@ -1,3 +1,4 @@
+import { CartDrawer } from "@/components/cart/cart-drawer";
 import { CookieBanner } from "@/components/layout/cookie-banner";
 import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
@@ -18,6 +19,7 @@ export default function BoutiqueLayout({ children }: { children: React.ReactNode
       </main>
       <Footer />
       <CookieBanner />
+      <CartDrawer />
     </>
   );
 }

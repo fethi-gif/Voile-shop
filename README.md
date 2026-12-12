@@ -60,6 +60,11 @@ update public.profiles set role = 'admin' where email = 'votre-email@exemple.fr'
 > Google puis l'activer dans Supabase (*Authentication* → *Sign In / Providers* → *Google*).
 > La marche à suivre sera détaillée avant la mise en ligne.
 
+**Données de démonstration** : 12 produits fictifs (photos provisoires dans `public/demo`).
+Pour les regénérer : `node scripts/generate-demo.mjs` puis exécuter `supabase/seed/demo_products.sql`.
+**Avant l'ouverture**, exécuter `supabase/purge-demo.sql` dans le SQL Editor pour les supprimer
+(seules les données marquées « démo » sont effacées).
+
 ## 4. Commandes utiles
 
 | Commande | Rôle |
@@ -87,7 +92,7 @@ supabase/migrations/ scripts de création de la base de données
 
 - [x] Phase 1 — Design system, header/footer, menu mobile, bandeau cookies, pages d'info et légales, pages 404/500
 - [x] Phase 2 — Base de données Supabase, comptes clientes, menu du compte, adresses, RGPD, formulaire de contact
-- [ ] Phase 3 — Catalogue, fiches produits, panier
+- [x] Phase 3 — Catalogue (filtres, tri, recherche), fiches produits, favoris, panier, 12 produits de démo
 - [ ] Phase 4 — Paiement Stripe et commandes
 - [ ] Phase 5 — Espace créatrice (admin)
 - [ ] Phase 6 — Expédition Sendcloud
