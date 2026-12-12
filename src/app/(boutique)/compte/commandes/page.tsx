@@ -27,6 +27,8 @@ const dateFormatter = new Intl.DateTimeFormat("fr-FR", { dateStyle: "long" });
 async function OrdersList() {
   const user = await requireUser("/compte/commandes");
   const supabase = await createClient();
+  // Rattache les commandes passées en invitée avec le même email (si l'email est confirmé)
+  await supabase.rpc("claim_guest_orders");
   const { data: orders } = await supabase
     .from("orders")
     .select("id, order_number, status, total_cents, tracking_number, tracking_url, created_at")
