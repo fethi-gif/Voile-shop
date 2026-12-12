@@ -3,6 +3,13 @@
  * 👉 Pour changer le nom de la marque, les réseaux sociaux ou le logo,
  *    c'est ICI (et uniquement ici) qu'il faut modifier.
  */
+function siteUrl() {
+  if (process.env.NEXT_PUBLIC_SITE_URL) return process.env.NEXT_PUBLIC_SITE_URL;
+  const vercel =
+    process.env.NEXT_PUBLIC_VERCEL_PROJECT_PRODUCTION_URL ?? process.env.VERCEL_PROJECT_PRODUCTION_URL;
+  return vercel ? `https://${vercel}` : "http://localhost:3000";
+}
+
 export const siteConfig = {
   /** Nom provisoire : à remplacer par le vrai nom de la marque. */
   name: "Atelier Voile",
@@ -10,8 +17,16 @@ export const siteConfig = {
   tagline: "Voiles délicats, pensés pour toutes les femmes",
   description:
     "Hijabs et voiles en jersey, mousseline, soie de Médine et modal. Des matières douces et des couleurs choisies avec soin, expédiés depuis la France.",
-  /** URL publique du site (définie dans .env, valeur locale par défaut). */
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
+  /**
+   * URL publique du site : nom de domaine final s'il est défini, sinon l'adresse
+   * Vercel (détectée automatiquement), sinon l'adresse locale.
+   */
+  url: siteUrl(),
+  /**
+   * Tant que la boutique n'est pas officiellement ouverte, on demande à Google
+   * de ne pas référencer le site (pages légales encore à compléter, produits de démo).
+   */
+  indexable: process.env.NEXT_PUBLIC_SITE_INDEXABLE === "true",
   /**
    * Logo : laisser `null` pour afficher le logo texte.
    * Pour utiliser une image, déposer le fichier dans /public (ex. /logo.svg)

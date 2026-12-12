@@ -12,7 +12,6 @@ Prérequis : [Node.js](https://nodejs.org) version 20 ou plus récente.
 
 ```bash
 npm install                 # installe les dépendances (une seule fois)
-cp .env.example .env.local  # crée votre fichier de configuration
 npm run dev                 # lance le site
 ```
 
@@ -33,8 +32,9 @@ les phases suivantes.
 
 ## 3. Base de données Supabase
 
-Le projet Supabase s'appelle `voile-shop`. Le fichier `.env.example` contient déjà
-son adresse et sa clé publique : copiez-le en `.env.local` et c'est prêt.
+Le projet Supabase s'appelle `voile-shop`. Son adresse et sa clé publique sont dans le
+fichier `.env` (valeurs publiques, sans risque). Les clés **secrètes** (phases suivantes)
+iront dans `.env.local` sur l'ordinateur et dans les réglages de Vercel — voir `.env.example`.
 
 **Installer la base** (déjà fait, une seule fois) : Supabase → *SQL Editor* → *New query* →
 coller le contenu de `supabase/migrations/0001_schema_initial.sql` → *Run*.

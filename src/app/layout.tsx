@@ -33,6 +33,8 @@ export const metadata: Metadata = {
     description: siteConfig.description,
   },
   twitter: { card: "summary_large_image" },
+  // Site en construction : pas de référencement Google avant l'ouverture
+  robots: siteConfig.indexable ? undefined : { index: false, follow: false },
 };
 
 export const viewport: Viewport = {
