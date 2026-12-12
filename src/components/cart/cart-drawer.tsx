@@ -67,7 +67,7 @@ export function CartDrawer() {
                 <span className="font-semibold">{formatPrice(subtotal / 100)}</span>
               </div>
               <p className="text-xs text-taupe">Frais de livraison et code promo calculés à l&apos;étape suivante.</p>
-              <CheckoutButton />
+              <CheckoutButton onNavigate={close} />
               <Link href="/panier" onClick={close} className="block text-center text-sm underline underline-offset-4">
                 Voir le panier en détail
               </Link>

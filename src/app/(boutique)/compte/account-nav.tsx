@@ -6,9 +6,13 @@ import { accountNav } from "@/config/account";
 import { cn } from "@/lib/utils";
 import { signOutAction } from "../(auth)/actions";
 
+/** Version qui surligne la rubrique en cours (lit l'adresse de la page). */
+export function AccountNavActive() {
+  return <AccountNav pathname={usePathname()} />;
+}
+
 /** Menu de l'espace client : onglets défilants sur mobile, colonne sur ordinateur. */
-export function AccountNav() {
-  const pathname = usePathname();
+export function AccountNav({ pathname = "" }: { pathname?: string }) {
   return (
     <nav aria-label="Mon compte" className="-mx-5 overflow-x-auto px-5 [scrollbar-width:none] lg:mx-0 lg:px-0">
       <ul className="flex gap-2 lg:flex-col lg:gap-1">

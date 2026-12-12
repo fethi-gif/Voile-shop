@@ -65,7 +65,27 @@ Pour les regénérer : `node scripts/generate-demo.mjs` puis exécuter `supabase
 **Avant l'ouverture**, exécuter `supabase/purge-demo.sql` dans le SQL Editor pour les supprimer
 (seules les données marquées « démo » sont effacées).
 
-## 4. Commandes utiles
+## 4. Paiement (Stripe)
+
+Les clés **secrètes** se rangent dans Vercel → *Settings* → *Environment Variables* (jamais dans le code) :
+
+| Variable | Où la trouver |
+| --- | --- |
+| `STRIPE_SECRET_KEY` | Stripe → Développeurs → Clés API (`sk_test_…` ou, mieux, une clé restreinte `rk_test_…`) |
+| `SUPABASE_SECRET_KEY` | Supabase → Project Settings → API Keys → Secret keys (`sb_secret_…`) |
+| `STRIPE_WEBHOOK_SECRET` | Stripe → Développeurs → Webhooks → votre point de terminaison (`whsec_…`) |
+
+**Webhook Stripe** (obligatoire : c'est lui qui valide les commandes payées) :
+adresse `https://<votre-site>/api/webhooks/stripe`, événements `checkout.session.completed`,
+`checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `checkout.session.expired`.
+
+Fonctionnement : à la validation du panier, la commande est créée et le stock **réservé 30 minutes** ;
+la cliente paie sur la page sécurisée Stripe ; le webhook marque la commande « Payée » et lui attribue
+un **numéro de facture continu** (F2026-00001…). Sans paiement, le stock est libéré automatiquement.
+
+Carte de test : `4242 4242 4242 4242`, date future quelconque, CVC quelconque.
+
+## 5. Commandes utiles
 
 | Commande | Rôle |
 | --- | --- |
@@ -73,8 +93,9 @@ Pour les regénérer : `node scripts/generate-demo.mjs` puis exécuter `supabase
 | `npm run build` | vérifie que tout compile (à faire avant chaque mise en ligne) |
 | `npm run start` | lance la version compilée |
 | `npm run lint` | vérifie la qualité du code |
+| `npm test` | lance les tests automatiques (calcul des prix, filtres, factures) |
 
-## 5. Organisation du code
+## 6. Organisation du code
 
 ```
 src/
@@ -88,12 +109,12 @@ src/
 supabase/migrations/ scripts de création de la base de données
 ```
 
-## 6. Avancement
+## 7. Avancement
 
 - [x] Phase 1 — Design system, header/footer, menu mobile, bandeau cookies, pages d'info et légales, pages 404/500
 - [x] Phase 2 — Base de données Supabase, comptes clientes, menu du compte, adresses, RGPD, formulaire de contact
 - [x] Phase 3 — Catalogue (filtres, tri, recherche), fiches produits, favoris, panier, 12 produits de démo
-- [ ] Phase 4 — Paiement Stripe et commandes
+- [x] Phase 4 — Tunnel de commande, paiement Stripe, réservation du stock, factures PDF numérotées
 - [ ] Phase 5 — Espace créatrice (admin)
 - [ ] Phase 6 — Expédition Sendcloud
 - [ ] Phase 7 — Emails, codes promo, avis, newsletter

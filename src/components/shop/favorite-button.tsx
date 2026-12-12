@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useTransition } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { Heart } from "lucide-react";
 import { toggleFavoriteAction } from "@/lib/favorites-actions";
 import { useFavorites } from "@/lib/favorites-store";
@@ -22,7 +22,6 @@ export function FavoriteButton({
   const { ids, load, set } = useFavorites();
   const [pending, startTransition] = useTransition();
   const router = useRouter();
-  const pathname = usePathname();
   const active = ids.has(productId);
 
   useEffect(() => {
@@ -35,7 +34,7 @@ export function FavoriteButton({
       const result = await toggleFavoriteAction(productId);
       if ("needLogin" in result) {
         set(productId, false);
-        router.push(`/connexion?suivant=${encodeURIComponent(pathname)}`);
+        router.push(`/connexion?suivant=${encodeURIComponent(window.location.pathname)}`);
         return;
       }
       set(productId, result.favorite);

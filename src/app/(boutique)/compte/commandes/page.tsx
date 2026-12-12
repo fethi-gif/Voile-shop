@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
 import { ButtonLink } from "@/components/ui/button";
 import { requireUser } from "@/lib/auth";
@@ -49,9 +50,11 @@ async function OrdersList() {
   return (
     <ul className="space-y-4">
       {orders.map((order) => (
-        <li key={order.id} className="rounded-2xl border border-sable p-5">
+        <li key={order.id} className="relative rounded-2xl border border-sable p-5 transition-colors hover:border-encre">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="font-medium">Commande {order.order_number}</p>
+            <Link href={`/compte/commandes/${order.id}`} className="font-medium after:absolute after:inset-0">
+              Commande {order.order_number}
+            </Link>
             <span className="rounded-full bg-creme px-3 py-1 text-xs">{orderStatusLabels[order.status]}</span>
           </div>
           <p className="mt-1 text-sm text-taupe">
@@ -61,7 +64,7 @@ async function OrdersList() {
             <p className="mt-3 text-sm">
               Suivi :{" "}
               {order.tracking_url ? (
-                <a href={order.tracking_url} target="_blank" rel="noopener noreferrer" className="text-rose-fonce underline underline-offset-4">
+                <a href={order.tracking_url} target="_blank" rel="noopener noreferrer" className="relative z-10 text-rose-fonce underline underline-offset-4">
                   {order.tracking_number}
                 </a>
               ) : (
