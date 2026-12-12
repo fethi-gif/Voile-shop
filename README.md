@@ -96,6 +96,19 @@ Accessible aux comptes « admin » (lien « Espace créatrice » dans le menu du
 
 Données de démonstration : `supabase/seed/demo_orders.sql` (10 clientes et ~30 commandes fictives).
 
+### Expédition (Sendcloud)
+
+- Variables Vercel : `SENDCLOUD_PUBLIC_KEY`, `SENDCLOUD_SECRET_KEY` (voir `.env.example`).
+- Sendcloud → intégration API : activer les **points relais** avec le transporteur **Mondial Relay**,
+  cocher « Webhook » et indiquer `https://<votre-site>/api/webhooks/sendcloud`.
+- Admin → **Paramètres** : renseigner l'adresse d'expédition (obligatoire pour créer une étiquette).
+- **Mode test** par défaut (`SENDCLOUD_TEST_MODE` absent) : étiquettes gratuites mais non valables.
+  Le jour de l'ouverture, ajouter `SENDCLOUD_TEST_MODE=false` dans Vercel.
+- Dans l'admin : bouton « Créer l'étiquette » sur une commande, ou sélection de plusieurs commandes
+  → créer les étiquettes, imprimer en A4 ou 10×15 (un seul PDF), bons de préparation.
+- Le code passe par `src/lib/shipping/provider.ts` : pour changer de prestataire (Boxtal…),
+  écrire une nouvelle implémentation de cette interface et définir `SHIPPING_PROVIDER`.
+
 ## 6. Commandes utiles
 
 | Commande | Rôle |
@@ -128,7 +141,7 @@ supabase/migrations/ scripts de création de la base de données
 - [x] Phase 3 — Catalogue (filtres, tri, recherche), fiches produits, favoris, panier, 12 produits de démo
 - [x] Phase 4 — Tunnel de commande, paiement Stripe, réservation du stock, factures PDF numérotées
 - [x] Phase 5 — Espace créatrice : tableau de bord, commandes (statuts, remboursements, bons de préparation), clientes (export CSV), produits & photos, catégories, messages, paramètres
-- [ ] Phase 6 — Expédition Sendcloud
+- [x] Phase 6 — Expédition Sendcloud : points relais Mondial Relay sur carte, étiquettes à l'unité et en lot (A4 / 10×15), suivi automatique
 - [ ] Phase 7 — Emails, codes promo, avis, newsletter
 - [ ] Phase 8 — SEO, tests, mise en ligne sur Vercel
 
